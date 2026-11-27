@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- **App server logic.** Use TanStack Start server functions for app-internal data and keep provider credentials in server-only connections; this modern app does not add new backend edge functions.
