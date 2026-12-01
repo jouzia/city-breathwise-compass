@@ -39,7 +39,7 @@ export const HouseholdProfileSchema = z.enum(HOUSEHOLD_PROFILES);
 
 export function sanitizeCityName(value: string): string {
   return value
-    .replace(/[\u0000-\u001f\u007f-\u009f]/g, " ")
+    .replace(/\p{Cc}/gu, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/[<>]/g, " ")
     .replace(/\s+/g, " ")
@@ -184,7 +184,8 @@ export function getAqiCategory(aqi: number | null): AqiCategory {
     return {
       id: "sensitive",
       label: "Unhealthy for Sensitive Groups",
-      guidance: "Children, older adults, and people with respiratory conditions should reduce prolonged exertion outdoors.",
+      guidance:
+        "Children, older adults, and people with respiratory conditions should reduce prolonged exertion outdoors.",
       range: "101–150",
     };
   }
@@ -280,8 +281,10 @@ function safeTimeLabel(value: string): string {
 }
 
 function householdGuidance(profile: HouseholdProfile): string {
-  if (profile === "children-elderly") return "children and older adults should limit time near busy roads";
-  if (profile === "respiratory-sensitivity") return "people with respiratory sensitivity should avoid prolonged outdoor exertion";
+  if (profile === "children-elderly")
+    return "children and older adults should limit time near busy roads";
+  if (profile === "respiratory-sensitivity")
+    return "people with respiratory sensitivity should avoid prolonged outdoor exertion";
   return "everyone should keep longer outdoor exertion flexible";
 }
 
@@ -301,7 +304,8 @@ function makeIndoorHacks(setup: HomeSetup): Advisory["indoorHacks"] {
   if (setup.incenseCandles) {
     options.push({
       title: "Pause indoor smoke sources",
-      steps: "Skip incense, candles, and diyas when outdoor air is poor; choose a flameless alternative until ventilation conditions improve.",
+      steps:
+        "Skip incense, candles, and diyas when outdoor air is poor; choose a flameless alternative until ventilation conditions improve.",
       estimatedIndoorPm25Drop: 7,
       costTier: "Free",
     });
@@ -309,7 +313,8 @@ function makeIndoorHacks(setup: HomeSetup): Advisory["indoorHacks"] {
   if (setup.airPurifier) {
     options.push({
       title: "Keep the filter path sealed",
-      steps: "Check that the filter sits flush with no visible gaps, run the purifier in the occupied room, and replace filters on schedule.",
+      steps:
+        "Check that the filter sits flush with no visible gaps, run the purifier in the occupied room, and replace filters on schedule.",
       estimatedIndoorPm25Drop: 12,
       costTier: "Low",
     });
@@ -317,7 +322,8 @@ function makeIndoorHacks(setup: HomeSetup): Advisory["indoorHacks"] {
   if (setup.exhaustFan && !setup.gasStoveCooking) {
     options.push({
       title: "Use extraction after steamy tasks",
-      steps: "Run the exhaust fan during showers and other moisture-heavy tasks to move indoor air outside without stirring settled dust.",
+      steps:
+        "Run the exhaust fan during showers and other moisture-heavy tasks to move indoor air outside without stirring settled dust.",
       estimatedIndoorPm25Drop: 3,
       costTier: "Free",
     });
@@ -325,7 +331,8 @@ function makeIndoorHacks(setup: HomeSetup): Advisory["indoorHacks"] {
   if (setup.crossVentilation) {
     options.push({
       title: "Ventilate during the cleanest hours",
-      steps: "Use the lowest-AQI forecast window for a brief cross-breeze, but keep windows closed if that window is still unhealthy.",
+      steps:
+        "Use the lowest-AQI forecast window for a brief cross-breeze, but keep windows closed if that window is still unhealthy.",
       estimatedIndoorPm25Drop: 5,
       costTier: "Free",
     });
@@ -334,19 +341,22 @@ function makeIndoorHacks(setup: HomeSetup): Advisory["indoorHacks"] {
   const generalOptions: Advisory["indoorHacks"] = [
     {
       title: "Keep dust from becoming airborne",
-      steps: "Wipe hard surfaces with a damp cloth and use a damp mop instead of dry sweeping during high-pollution periods.",
+      steps:
+        "Wipe hard surfaces with a damp cloth and use a damp mop instead of dry sweeping during high-pollution periods.",
       estimatedIndoorPm25Drop: 4,
       costTier: "Free",
     },
     {
       title: "Create one cleaner room",
-      steps: "Choose a room where the household spends the most time, close its door during outdoor peaks, and keep the floor clear of dust.",
+      steps:
+        "Choose a room where the household spends the most time, close its door during outdoor peaks, and keep the floor clear of dust.",
       estimatedIndoorPm25Drop: 4,
       costTier: "Free",
     },
     {
       title: "Time fresh air carefully",
-      steps: "Check the hourly trend before opening windows; close them again as the AQI rises or traffic increases nearby.",
+      steps:
+        "Check the hourly trend before opening windows; close them again as the AQI rises or traffic increases nearby.",
       estimatedIndoorPm25Drop: 3,
       costTier: "Free",
     },
@@ -369,8 +379,9 @@ export function buildFallbackAdvisory(input: AdvisoryInput): Advisory {
     wind !== null && wind <= 8
       ? `Local winds are light at ${Math.round(wind)} km/h, which can slow pollutant dispersion; these readings cannot confirm a temperature inversion.`
       : `Current outdoor readings are ${category.label.toLowerCase()}, and the available weather data cannot confirm a temperature inversion.`;
-  const aqiPhrase = aqi === null ? "the current AQI is unavailable" : `the current US AQI is ${Math.round(aqi)}`;
-  const secondSentence = `With ${aqiPhrase}, ${householdGuidance(householdProfile)} and should use the lower-exposure hours for essential outdoor tasks.`;
+  const aqiPhrase =
+    aqi === null ? "no current AQI reading" : `a current US AQI of ${Math.round(aqi)}`;
+  const secondSentence = `With ${aqiPhrase}, ${householdGuidance(householdProfile)} and use the lower-exposure hours for essential outdoor tasks.`;
   const safeWindow = findSafestVentilationWindow(airQuality.hourly);
   const safeWindowLabel = safeWindow
     ? `${safeTimeLabel(safeWindow.startTime)}–${safeTimeLabel(safeWindow.endTime)}`
@@ -396,7 +407,9 @@ export function buildFallbackAdvisory(input: AdvisoryInput): Advisory {
       },
       {
         timeWindow: safeWindowLabel,
-        actionTitle: ventilationIsClean ? "Air out one room briefly" : "Keep outside air at the boundary",
+        actionTitle: ventilationIsClean
+          ? "Air out one room briefly"
+          : "Keep outside air at the boundary",
         protocol: ventilationIsClean
           ? "Open opposite windows for 10 minutes, then close them before readings rise."
           : "The least-polluted forecast window remains above the clean-air band; keep windows closed and use filtration if available.",
@@ -405,7 +418,8 @@ export function buildFallbackAdvisory(input: AdvisoryInput): Advisory {
       {
         timeWindow: "Afternoon peak",
         actionTitle: "Move exertion indoors",
-        protocol: "Reschedule outdoor exercise and use a cleaner room during the highest forecast readings.",
+        protocol:
+          "Reschedule outdoor exercise and use a cleaner room during the highest forecast readings.",
         exposureReductionPct: 24,
       },
       {

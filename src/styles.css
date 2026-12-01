@@ -227,6 +227,10 @@
   text-shadow: 0 0 44px color-mix(in oklch, var(--aqi-current-color) 35%, transparent);
 }
 
+.aqi-tone-label {
+  color: var(--aqi-current-color);
+}
+
 .aqi-bar {
   background-color: var(--aqi-current-color);
 }
@@ -256,7 +260,8 @@
 }
 
 .grid-texture {
-  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
     linear-gradient(90deg, var(--border) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: linear-gradient(to bottom, black, transparent 68%);
