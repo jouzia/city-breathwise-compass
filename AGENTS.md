@@ -30,4 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - **App server logic.** Use TanStack Start server functions for app-internal data and keep provider credentials in server-only connections; this modern app does not add new backend edge functions.
-- Use native selects for dashboard option controls because Radix Select pulls Floating UI into the worker bundle, which currently fails during published SSR startup.
+- Keep Radix/Floating UI overlays (Select, Popover, Tooltip, and menus) out of the active route import graph because Floating UI currently crashes published SSR startup; use native option controls instead.
