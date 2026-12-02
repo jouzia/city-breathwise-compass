@@ -25,13 +25,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
   AdvisorySchema,
@@ -641,51 +634,41 @@ function VayuShieldDashboard() {
                 <Label htmlFor="commute-mode" className="text-xs text-muted-foreground">
                   Commute mode
                 </Label>
-                <Select
+                <select
+                  id="commute-mode"
+                  aria-label="Commute mode"
+                  className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   value={commuteMode}
-                  onValueChange={(value) => setCommuteMode(CommuteModeSchema.parse(value))}
+                  onChange={(event) =>
+                    setCommuteMode(CommuteModeSchema.parse(event.currentTarget.value))
+                  }
                 >
-                  <SelectTrigger id="commute-mode" aria-label="Commute mode" className="h-11">
-                    <SelectValue>
-                      {commuteOptions.find((option) => option.value === commuteMode)?.label}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {commuteOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  {commuteOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="household-profile" className="text-xs text-muted-foreground">
                   Household profile
                 </Label>
-                <Select
+                <select
+                  id="household-profile"
+                  aria-label="Household profile"
+                  className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   value={householdProfile}
-                  onValueChange={(value) =>
-                    setHouseholdProfile(HouseholdProfileSchema.parse(value))
+                  onChange={(event) =>
+                    setHouseholdProfile(HouseholdProfileSchema.parse(event.currentTarget.value))
                   }
                 >
-                  <SelectTrigger
-                    id="household-profile"
-                    aria-label="Household profile"
-                    className="h-11"
-                  >
-                    <SelectValue>
-                      {householdOptions.find((option) => option.value === householdProfile)?.label}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {householdOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  {householdOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
             <fieldset className="mt-6">

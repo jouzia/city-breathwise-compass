@@ -4,3 +4,4 @@
 - [x] Add validated server-side data calls, 15-minute caching, AQI calculations, and focused tests.
 - [x] Connect Gemini 2.5 advisory output with a deterministic fallback; keep provider credentials server-side.
 - [x] Update route metadata and project documentation; verify tests, preview, and repository state.
+- [x] Fix published SSR startup failure caused by the dashboard's floating-position select dependency.
