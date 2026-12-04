@@ -31,3 +31,4 @@ use the editor.
 
 - **App server logic.** Use TanStack Start server functions for app-internal data and keep provider credentials in server-only connections; this modern app does not add new backend edge functions.
 - Keep Radix-backed UI components out of the active route import graph because the published site failed while loading them; prefer native, accessible equivalents.
+- Keep unused query providers out of the active server import graph; the dashboard needs no cache provider, and its React Query import currently crashes published startup.
