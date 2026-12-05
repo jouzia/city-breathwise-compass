@@ -7,4 +7,5 @@
 - [x] Fix published SSR startup failure caused by the dashboard's floating-position select dependency.
 - [x] Audit every route and server flow for the published startup crash, replace incompatible controls, and verify the dashboard.
 - [x] Remove the unused query provider from the server import graph; verify the build, route test, and dashboard locally.
+- [x] Pin Vite 8.0.16 with Rolldown 1.0.3; verify local startup, advice generation, desktop/mobile layout, and all 20 tests.
 - [ ] Publish the fix and confirm the public URL opens successfully (requires user approval).
