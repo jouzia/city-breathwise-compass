@@ -135,10 +135,7 @@ async function loadAirQuality(city: string): Promise<AirQualitySnapshot> {
   const airUrl = new URL("https://air-quality-api.open-meteo.com/v1/air-quality");
   airUrl.searchParams.set("latitude", String(location.latitude));
   airUrl.searchParams.set("longitude", String(location.longitude));
-  airUrl.searchParams.set(
-    "current",
-    "us_aqi,pm2_5,pm10,nitrogen_dioxide,carbon_monoxide,ozone",
-  );
+  airUrl.searchParams.set("current", "us_aqi,pm2_5,pm10,nitrogen_dioxide,carbon_monoxide,ozone");
   airUrl.searchParams.set("hourly", "us_aqi,pm2_5");
   airUrl.searchParams.set("forecast_days", "1");
   airUrl.searchParams.set("timezone", "auto");

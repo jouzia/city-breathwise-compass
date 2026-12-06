@@ -19,7 +19,7 @@ import {
   Thermometer,
   Wind,
 } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -43,7 +43,8 @@ import {
   type HomeSetup,
   type HouseholdProfile,
 } from "@/lib/aqi";
-import { getAirQuality, getHouseholdAdvice } from "@/lib/vayushield.functions";
+import { getAirQualitySnapshot } from "@/lib/open-meteo";
+import { getHouseholdAdvice } from "@/lib/vayushield.functions";
 
 const DEFAULT_CITY = "New Delhi";
 
@@ -76,17 +77,6 @@ const habitOptions: Array<{ key: keyof HabitSwaps; label: string }> = [
 ];
 
 export const Route = createFileRoute("/")({
-  loader: async () => {
-    try {
-      const initialSnapshot = await getAirQuality({ data: { city: DEFAULT_CITY } });
-      return { initialSnapshot, initialError: null as string | null };
-    } catch {
-      return {
-        initialSnapshot: null,
-        initialError: "Live readings are unavailable right now. Try loading a city again.",
-      };
-    }
-  },
   head: () => ({
     meta: [
       { title: "VayuShield — Urban Air Quality Assistant" },
@@ -109,13 +99,11 @@ export const Route = createFileRoute("/")({
 });
 
 function VayuShieldDashboard() {
-  const { initialSnapshot, initialError } = Route.useLoaderData();
-  const loadAirQuality = useServerFn(getAirQuality);
   const loadAdvice = useServerFn(getHouseholdAdvice);
-  const [snapshot, setSnapshot] = useState<AirQualitySnapshot | null>(initialSnapshot);
-  const [cityInput, setCityInput] = useState(initialSnapshot?.location.name ?? DEFAULT_CITY);
-  const [airError, setAirError] = useState<string | null>(initialError);
-  const [isLoadingAir, setIsLoadingAir] = useState(false);
+  const [snapshot, setSnapshot] = useState<AirQualitySnapshot | null>(null);
+  const [cityInput, setCityInput] = useState(DEFAULT_CITY);
+  const [airError, setAirError] = useState<string | null>(null);
+  const [isLoadingAir, setIsLoadingAir] = useState(true);
   const [isLoadingAdvice, setIsLoadingAdvice] = useState(false);
   const [adviceError, setAdviceError] = useState<string | null>(null);
   const [advice, setAdvice] = useState<Advisory | null>(null);
@@ -146,7 +134,7 @@ function VayuShieldDashboard() {
   );
   const maxHourlyAqi = Math.max(100, ...(snapshot?.hourly.map((point) => point.aqi ?? 0) ?? []));
 
-  async function loadCity(city: string) {
+  const loadCity = useCallback(async (city: string) => {
     setIsLoadingAir(true);
     setAirError(null);
     setAdvice(null);
@@ -154,7 +142,7 @@ function VayuShieldDashboard() {
     setAdviceError(null);
     try {
       const request = AirQualityRequestSchema.parse({ city });
-      const nextSnapshot = await loadAirQuality({ data: request });
+      const nextSnapshot = await getAirQualitySnapshot(request.city);
       setSnapshot(nextSnapshot);
       setCityInput(nextSnapshot.location.name);
     } catch {
@@ -162,7 +150,11 @@ function VayuShieldDashboard() {
     } finally {
       setIsLoadingAir(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    void loadCity(DEFAULT_CITY);
+  }, [loadCity]);
 
   async function handleCitySubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

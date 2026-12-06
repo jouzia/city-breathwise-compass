@@ -1,17 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import {
-  AdvisoryInputSchema,
-  buildFallbackAdvisory,
-  type Advisory,
-} from "./aqi";
+import { AdvisoryInputSchema, buildFallbackAdvisory, type Advisory } from "./aqi";
 import { generateGeminiAdvisory } from "./advisory.server";
-import { getAirQualitySnapshot } from "./open-meteo.server";
-import { AirQualityRequestSchema } from "./aqi";
-
-export const getAirQuality = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => AirQualityRequestSchema.parse(input))
-  .handler(async ({ data }) => getAirQualitySnapshot(data.city));
 
 export const getHouseholdAdvice = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => AdvisoryInputSchema.parse(input))

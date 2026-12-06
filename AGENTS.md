@@ -33,3 +33,4 @@ use the editor.
 - Keep Radix-backed UI components out of the active route import graph because the published site failed while loading them; prefer native, accessible equivalents.
 - Keep unused query providers out of the active server import graph; the dashboard needs no cache provider, and its React Query import currently crashes published startup.
 - Keep Vite 8.0.16 paired with Rolldown 1.0.3 because Vite 8.1/Rolldown 1.2.x triggers a published startup failure (`__commonJSMin is not a function`).
+- Fetch keyless Open-Meteo readings from the browser because live server-side requests to those feeds fail while browser requests succeed.
